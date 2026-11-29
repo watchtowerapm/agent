@@ -1,5 +1,14 @@
 # Release Notes
 
+## 1.3.1 - 2026-11-29
+
+### What's Changed
+* Publish the sidecar port on loopback in the Docker examples by @RealMrHex in https://github.com/watchtowerapm/agent/pull/17
+* Turn the spool off when WATCHTOWER_SPOOL_PATH is empty by @RealMrHex in https://github.com/watchtowerapm/agent/pull/16
+
+
+**Full Changelog**: https://github.com/watchtowerapm/agent/compare/v1.3.0...v1.3.1
+
 ## 1.3.0 - 2026-11-21
 
 ### What's Changed
