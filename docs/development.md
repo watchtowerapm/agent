@@ -123,7 +123,7 @@ Docker:
 ```bash
 docker build -f agent/Dockerfile -t watchtower-agent .
 docker run --rm -e WATCHTOWER_TOKEN=… -e WATCHTOWER_BASE_URL=https://your-origin.example \
-  -p 2407:2407 watchtower-agent
+  -p 127.0.0.1:2407:2407 watchtower-agent
 ```
 
 Image `ENV WATCHTOWER_INGEST_URI=0.0.0.0:2407`. Healthcheck runs `php watchtower-status`.
