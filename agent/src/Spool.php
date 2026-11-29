@@ -12,7 +12,9 @@ use function file_get_contents;
 use function file_put_contents;
 use function filesize;
 use function glob;
+use function hash;
 use function is_dir;
+use function is_string;
 use function microtime;
 use function mkdir;
 use function random_bytes;
@@ -20,6 +22,8 @@ use function rename;
 use function sort;
 use function sprintf;
 use function strlen;
+use function substr;
+use function sys_get_temp_dir;
 use function unlink;
 
 /**
@@ -36,6 +40,19 @@ class Spool
         private Clock $clock,
     ) {
         //
+    }
+
+    /**
+     * Where the spool lives, from the WATCHTOWER_SPOOL_PATH setting. Not set: a directory in the
+     * system temp dir, named after the token. Set but empty: '' (the spool is off).
+     */
+    public static function directoryFor(string|false|null $configured, string $refreshToken): string
+    {
+        if (is_string($configured)) {
+            return $configured;
+        }
+
+        return sys_get_temp_dir().'/watchtower-agent-spool-'.substr(hash('xxh128', $refreshToken), 0, 12);
     }
 
     /**
