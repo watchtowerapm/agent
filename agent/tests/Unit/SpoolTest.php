@@ -38,6 +38,23 @@ class SpoolTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_an_empty_path_turns_the_spool_off(): void
+    {
+        $this->assertSame('', Spool::directoryFor('', 'token'));
+    }
+
+    public function test_a_configured_path_is_used_as_is(): void
+    {
+        $this->assertSame('/var/spool/watchtower', Spool::directoryFor('/var/spool/watchtower', 'token'));
+    }
+
+    public function test_an_unset_path_falls_back_to_the_temp_dir(): void
+    {
+        $this->assertStringStartsWith(sys_get_temp_dir().'/watchtower-agent-spool-', Spool::directoryFor(false, 'token'));
+        $this->assertSame(Spool::directoryFor(null, 'token'), Spool::directoryFor(false, 'token'));
+        $this->assertNotSame(Spool::directoryFor(null, 'other'), Spool::directoryFor(null, 'token'));
+    }
+
     public function test_it_returns_payloads_oldest_first(): void
     {
         $spool = new Spool($this->directory, 1_000, 3_600, new SyncedClock(1_000));

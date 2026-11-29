@@ -30,7 +30,6 @@ use function str_replace;
 use function str_starts_with;
 use function strtolower;
 use function substr;
-use function sys_get_temp_dir;
 
 require __DIR__.'/bootstrap.php';
 
@@ -78,7 +77,7 @@ $ingestTimeout ??= 10; // @phpstan-ignore varTag.nativeType
 // Where undelivered payloads wait until Watchtower is reachable; '' turns the spool off.
 $spoolEnv = static fn (string $key): string => (string) ($_SERVER[$key] ?? getenv($key) ?: ''); // @phpstan-ignore cast.string
 /** @var ?string $spoolPath */
-$spoolPath ??= $spoolEnv('WATCHTOWER_SPOOL_PATH') ?: sys_get_temp_dir().'/watchtower-agent-spool-'.substr(hash('xxh128', $refreshToken), 0, 12); // @phpstan-ignore varTag.nativeType
+$spoolPath ??= Spool::directoryFor($_SERVER['WATCHTOWER_SPOOL_PATH'] ?? getenv('WATCHTOWER_SPOOL_PATH'), $refreshToken); // @phpstan-ignore varTag.nativeType, argument.type
 /** @var string $spoolPath */
 $spoolMaxBytes = (int) ($spoolEnv('WATCHTOWER_SPOOL_MAX_MB') ?: 100) * 1024 * 1024;
 $spoolMaxAge = (int) ($spoolEnv('WATCHTOWER_SPOOL_MAX_AGE_HOURS') ?: 24) * 3600;
