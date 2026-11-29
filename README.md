@@ -91,7 +91,7 @@ Docker image from this repo:
 docker build -f agent/Dockerfile -t watchtower-agent .
 docker run --rm \
   -e WATCHTOWER_TOKEN \
-  -p 2407:2407 \
+  -p 127.0.0.1:2407:2407 \
   watchtower-agent
 ```
 
