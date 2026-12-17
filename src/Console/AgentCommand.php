@@ -12,8 +12,10 @@ use Watchtower\Laravel\GracefulCliOutputExceptionHandler;
 use Watchtower\Laravel\RemoteSettings;
 
 use function config;
+use function filter_var;
 use function getenv;
 use function is_file;
+use function is_numeric;
 
 /**
  * @internal
@@ -82,6 +84,10 @@ final class AgentCommand extends Command
         // Where the panel's sampling settings go for the app to read at boot.
         $settingsPath = config('watchtower.remote_settings', true) ? RemoteSettings::path($app) : null;
 
+        // The app's own sampling and filters (its .env, before the panel's are merged in), and
+        // whether it takes the panel's at all: told to the panel at sign-in, so it can show them.
+        $appSettings = $this->appSettings();
+
         $phar = __DIR__.'/../../agent/build/agent.phar';
         $source = __DIR__.'/../../agent/src/agent.php';
         require is_file($phar) ? $phar : $source;
@@ -89,6 +95,33 @@ final class AgentCommand extends Command
         if (isset($handler)) {
             $handler->shuttingDown();
         }
+    }
+
+    /**
+     * The app's own sampling and filters, as numbers and switches only.
+     *
+     * @return array{remote_settings: bool, sampling: array<string, float>, filtering: array<string, bool>}
+     */
+    private function appSettings(): array
+    {
+        $sampling = [];
+        foreach (['requests', 'commands', 'exceptions', 'scheduled_tasks'] as $key) {
+            $value = config("watchtower.sampling.{$key}");
+            if (is_numeric($value)) {
+                $sampling[$key] = (float) $value;
+            }
+        }
+
+        $filtering = [];
+        foreach (['ignore_cache_events', 'ignore_mail', 'ignore_notifications', 'ignore_outgoing_requests', 'ignore_queries'] as $key) {
+            $filtering[$key] = filter_var(config("watchtower.filtering.{$key}"), FILTER_VALIDATE_BOOL);
+        }
+
+        return [
+            'remote_settings' => filter_var(config('watchtower.remote_settings', true), FILTER_VALIDATE_BOOL),
+            'sampling' => $sampling,
+            'filtering' => $filtering,
+        ];
     }
 
     /**
