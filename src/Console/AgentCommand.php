@@ -19,6 +19,7 @@ use function is_file;
 use function is_numeric;
 use function is_scalar;
 use function strtolower;
+use function trim;
 
 /**
  * @internal
