@@ -39,6 +39,15 @@ return [
     // request it caused. It never changes sampling. Turn off to ignore the header.
     'trace_header' => env('WATCHTOWER_TRACE_HEADER', true),
 
+    // The browser script that `@watchtower` prints in a layout's <head>: the site's key from the
+    // panel (Settings → Environments → Sites), and where the script comes from. Without a key it
+    // prints nothing. The release defaults to the deployment above.
+    'browser' => [
+        'key' => env('WATCHTOWER_BROWSER_KEY'),
+        'url' => env('WATCHTOWER_BROWSER_URL', 'https://gather.watchtowers.cloud'),
+        'release' => env('WATCHTOWER_BROWSER_RELEASE'),
+    ],
+
     // The agent process (`php artisan watchtower:agent`).
     'agent' => [
         'log_level' => env('WATCHTOWER_AGENT_LOG_LEVEL'),
