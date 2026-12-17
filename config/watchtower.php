@@ -35,6 +35,10 @@ return [
     // keep only this file's settings.
     'remote_settings' => env('WATCHTOWER_REMOTE_SETTINGS', true),
 
+    // Join the trace of an incoming W3C `traceparent` header, so a browser call links to the
+    // request it caused. It never changes sampling. Turn off to ignore the header.
+    'trace_header' => env('WATCHTOWER_TRACE_HEADER', true),
+
     // The agent process (`php artisan watchtower:agent`).
     'agent' => [
         'log_level' => env('WATCHTOWER_AGENT_LOG_LEVEL'),

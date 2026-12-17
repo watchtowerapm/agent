@@ -64,6 +64,7 @@ class RequestSensorTest extends TestCase
         $this->setServerName('web-01');
         $this->setPeakMemory(1234);
         $this->setTraceId('00000000-0000-0000-0000-000000000000');
+        $this->setExecutionId('00000000-0000-0000-0000-000000000001');
         $this->setExecutionStart(CarbonImmutable::parse('2000-01-01 01:02:03.456789'));
     }
 
@@ -85,6 +86,8 @@ class RequestSensorTest extends TestCase
                 'server' => 'web-01',
                 '_group' => hash('xxh128', 'GET|HEAD,,/users'),
                 'trace_id' => '00000000-0000-0000-0000-000000000000',
+                'execution_source' => 'request',
+                'execution_id' => '00000000-0000-0000-0000-000000000001',
                 'user' => '',
                 'method' => 'GET',
                 'url' => 'http://localhost/users',

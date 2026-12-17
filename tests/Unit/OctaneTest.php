@@ -107,7 +107,7 @@ class OctaneTest extends TestCase
         $this->core->prepareForRequest($request);
 
         $this->assertSame('00000000-0000-0000-0000-000000000099', $this->core->executionState->trace);
-        $this->assertSame('00000000-0000-0000-0000-000000000099', $this->core->executionState->id()->jsonSerialize());
+        $this->assertNotSame('00000000-0000-0000-0000-000000000099', $this->core->executionState->id()->jsonSerialize());
         $this->assertSame('00000000-0000-0000-0000-000000000099', Compatibility::getTraceIdFromContext());
     }
 

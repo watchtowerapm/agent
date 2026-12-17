@@ -114,6 +114,9 @@ final class RequestSensor
                     'server' => $this->requestState->server,
                     '_group' => hash('xxh128', implode('|', $record->routeMethods).",{$record->routeDomain},{$record->routePath}"),
                     'trace_id' => $this->requestState->trace,
+                    // Requests can share a trace; this ID, also on the events inside, tells them apart.
+                    'execution_source' => $this->requestState->source,
+                    'execution_id' => $this->requestState->id(),
                     'user' => $this->requestState->user->id(),
                     // --- //
                     'method' => $record->method,
