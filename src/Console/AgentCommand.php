@@ -12,10 +12,13 @@ use Watchtower\Laravel\GracefulCliOutputExceptionHandler;
 use Watchtower\Laravel\RemoteSettings;
 
 use function config;
-use function filter_var;
 use function getenv;
+use function in_array;
+use function is_bool;
 use function is_file;
 use function is_numeric;
+use function is_scalar;
+use function strtolower;
 
 /**
  * @internal
@@ -114,14 +117,26 @@ final class AgentCommand extends Command
 
         $filtering = [];
         foreach (['ignore_cache_events', 'ignore_mail', 'ignore_notifications', 'ignore_outgoing_requests', 'ignore_queries'] as $key) {
-            $filtering[$key] = filter_var(config("watchtower.filtering.{$key}"), FILTER_VALIDATE_BOOL);
+            $filtering[$key] = self::bool(config("watchtower.filtering.{$key}"));
         }
 
         return [
-            'remote_settings' => filter_var(config('watchtower.remote_settings', true), FILTER_VALIDATE_BOOL),
+            'remote_settings' => self::bool(config('watchtower.remote_settings', true)),
             'sampling' => $sampling,
             'filtering' => $filtering,
         ];
+    }
+
+    /**
+     * A config value as a boolean, read like `.env` values: "true", "1", "on" and "yes" are true.
+     */
+    private static function bool(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        return is_scalar($value) && in_array(strtolower(trim((string) $value)), ['1', 'true', 'on', 'yes'], true);
     }
 
     /**

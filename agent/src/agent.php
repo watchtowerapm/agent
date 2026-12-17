@@ -20,8 +20,10 @@ use function file_get_contents;
 use function getenv;
 use function gethostname;
 use function hash;
+use function is_array;
 use function is_file;
 use function is_string;
+use function json_encode;
 use function preg_replace;
 use function realpath;
 use function round;
@@ -30,8 +32,6 @@ use function str_replace;
 use function str_starts_with;
 use function strtolower;
 use function substr;
-use function is_array;
-use function json_encode;
 
 require __DIR__.'/bootstrap.php';
 
@@ -67,7 +67,7 @@ $baseUrl ??= $_SERVER['WATCHTOWER_BASE_URL'] ?? getenv('WATCHTOWER_BASE_URL') ?:
 $settingsPath ??= $_SERVER['WATCHTOWER_SETTINGS_PATH'] ?? getenv('WATCHTOWER_SETTINGS_PATH') ?: null;
 /**
  * @var ?array<string, mixed> $appSettings The app's own sampling and filters (its .env), and whether it takes the panel's,
- *                                          sent at sign-in so the panel can show what "the app's setting" is.
+ *                            sent at sign-in so the panel can show what "the app's setting" is.
  */
 $appSettings ??= null;
 /** @var ?string $listenOn */
