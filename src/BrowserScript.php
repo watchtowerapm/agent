@@ -3,6 +3,7 @@
 namespace Watchtower\Laravel;
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\Vite;
 use Throwable;
 use Watchtower\Laravel\Facades\Watchtower;
@@ -29,9 +30,11 @@ final class BrowserScript
     {
         try {
             $app = Container::getInstance();
+            /** @var Repository $repository */
+            $repository = $app->make('config');
 
             /** @var array{key?: string|null, url?: string|null, release?: string|null} $config */
-            $config = $app->make('config')->get('watchtower.browser', []);
+            $config = $repository->get('watchtower.browser', []);
             $key = trim((string) ($config['key'] ?? ''));
 
             if ($key === '') {
@@ -39,7 +42,7 @@ final class BrowserScript
             }
 
             $url = rtrim(trim((string) ($config['url'] ?? '')), '/') ?: 'https://gather.watchtowers.cloud';
-            $release = (string) ($config['release'] ?? '') ?: (string) $app->make('config')->get('watchtower.deployment', '');
+            $release = (string) ($config['release'] ?? '') ?: self::string($repository->get('watchtower.deployment'));
 
             $attributes = [
                 'defer' => true,
@@ -72,6 +75,11 @@ final class BrowserScript
     /**
      * Only a request that is being recorded has a trace in Watchtower to link to.
      */
+    private static function string(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
+    }
+
     private static function trace(Container $app): ?string
     {
         if (! $app->bound(Core::class)) {
