@@ -1,5 +1,15 @@
 # Release Notes
 
+## 1.4.0 - 2026-12-18
+
+### What's Changed
+* Join the trace of an incoming traceparent header by @RealMrHex in https://github.com/watchtowerapm/agent/pull/19
+* Send the app's own sampling settings when the agent signs in by @RealMrHex in https://github.com/watchtowerapm/agent/pull/20
+* Add the @watchtower Blade directive for the browser script by @RealMrHex in https://github.com/watchtowerapm/agent/pull/21
+
+
+**Full Changelog**: https://github.com/watchtowerapm/agent/compare/v1.3.1...v1.4.0
+
 ## 1.3.1 - 2026-11-29
 
 ### What's Changed
