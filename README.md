@@ -105,7 +105,21 @@ php artisan watchtower:deploy
 
 ---
 
-### Connected frontends
+### Browser monitoring
+
+To watch your pages in the browser too (page views, Web Vitals, browser errors), add the site's browser key from the panel (Settings → Environments → Sites) to `.env`:
+
+```dotenv
+WATCHTOWER_BROWSER_KEY=wtb_...
+```
+
+and put the directive in your layout's `<head>`:
+
+```blade
+@watchtower
+```
+
+It prints the browser script with the key, your deployment as the release, and the trace ID of the request that rendered the page, so a page load links to that request in the panel. It also carries the nonce from `Vite::useCspNonce()`. Without a key it prints nothing. `WATCHTOWER_BROWSER_URL` changes where the script comes from (default `https://gather.watchtowers.cloud`), and `WATCHTOWER_BROWSER_RELEASE` sets a release of its own.
 
 When a connected frontend calls this app, the browser script adds a W3C `traceparent` header to the call, and the request joins that trace, so the panel can link the two. The header never changes the request's own ID or whether it is sampled. Set `WATCHTOWER_TRACE_HEADER=false` to ignore it. If the frontend is on another origin and `allowed_headers` in `config/cors.php` isn't `['*']`, add `traceparent` to it.
 

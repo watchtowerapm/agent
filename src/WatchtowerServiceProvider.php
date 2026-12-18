@@ -39,6 +39,7 @@ use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\Compilers\BladeCompiler;
 use Laravel\Octane\Events\RequestReceived;
 use Livewire\Livewire;
 use Livewire\LivewireManager;
@@ -162,6 +163,7 @@ final class WatchtowerServiceProvider extends ServiceProvider
             $this->captureExecutionType();
             $this->registerAndCaptureConfig();
             $this->registerBindings();
+            $this->registerBladeDirective();
 
             if (! $this->core->enabled()) {
                 return;
@@ -223,6 +225,16 @@ final class WatchtowerServiceProvider extends ServiceProvider
         $this->registerAgentCommand();
         $this->registerDeployCommand();
         $this->buildAndRegisterCore();
+    }
+
+    /**
+     * `@watchtower` in a layout's <head> prints the browser script, whether or not the agent is on.
+     */
+    private function registerBladeDirective(): void
+    {
+        $this->callAfterResolving(BladeCompiler::class, static function (BladeCompiler $blade): void {
+            $blade->directive('watchtower', static fn (): string => '<?php echo \\'.BrowserScript::class.'::render(); ?>');
+        });
     }
 
     private function registerLogger(): void
