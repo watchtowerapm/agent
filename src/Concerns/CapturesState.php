@@ -37,6 +37,7 @@ use Watchtower\Laravel\Hooks\GlobalMiddleware;
 use Watchtower\Laravel\Hooks\RouteMiddleware;
 use Watchtower\Laravel\State\CommandState;
 use Watchtower\Laravel\State\RequestState;
+use Watchtower\Laravel\Support\TraceParent;
 use Watchtower\Laravel\Types\Str;
 use WeakMap;
 
@@ -743,11 +744,15 @@ trait CapturesState
         $this->executionState->timestamp = $timestamp;
         $this->executionState->currentExecutionStageStartedAtMicrotime = $timestamp;
 
-        $trace = Compatibility::$isLaravelCloud
+        $trace = $this->config['trace_header']
+            ? TraceParent::trace($request->headers->get('traceparent'))
+            : null;
+        $trace ??= Compatibility::$isLaravelCloud
             ? ($request->headers->get('Cloud-Request-ID') ?? $this->uuid->make())
             : $this->uuid->make();
         $this->executionState->trace = $trace;
-        $this->executionState->setId($trace);
+        // The trace can come from outside, so the request always has an ID of its own.
+        $this->executionState->setId($this->uuid->make());
         Compatibility::addTraceIdToContext($trace);
     }
 

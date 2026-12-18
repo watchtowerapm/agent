@@ -105,6 +105,10 @@ php artisan watchtower:deploy
 
 ---
 
+### Connected frontends
+
+When a connected frontend calls this app, the browser script adds a W3C `traceparent` header to the call, and the request joins that trace, so the panel can link the two. The header never changes the request's own ID or whether it is sampled. Set `WATCHTOWER_TRACE_HEADER=false` to ignore it. If the frontend is on another origin and `allowed_headers` in `config/cors.php` isn't `['*']`, add `traceparent` to it.
+
 ## Protocol (short)
 
 Framing: `{byte_length}\\n{json}`.

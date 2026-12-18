@@ -88,6 +88,7 @@ use Watchtower\Laravel\Records\QueuedJob;
 use Watchtower\Laravel\Records\Request;
 use Watchtower\Laravel\State\CommandState;
 use Watchtower\Laravel\State\RequestState;
+use Watchtower\Laravel\Support\TraceParent;
 use Watchtower\Laravel\Support\Uuid;
 use Watchtower\Laravel\Transport\Mac;
 
@@ -142,6 +143,7 @@ final class WatchtowerServiceProvider extends ServiceProvider
      *     capture_request_payload?: bool,
      *     redact_payload_fields?: string[],
      *     redact_headers?: string[],
+     *     trace_header?: bool,
      *  }
      */
     private array $watchtowerConfig;
@@ -149,6 +151,8 @@ final class WatchtowerServiceProvider extends ServiceProvider
     private ?Throwable $registerException = null;
 
     private static ?string $initialTrace = null;
+
+    private static ?string $initialId = null;
 
     public function register(): void
     {
@@ -263,10 +267,15 @@ final class WatchtowerServiceProvider extends ServiceProvider
     {
         $clock = new Clock;
         $uuid = new Uuid(static fn () => BaseUuid::uuid4()->toString());
-        $trace = self::$initialTrace ??= $this->isRequest && Compatibility::$isLaravelCloud
-            ? ($_SERVER['HTTP_CLOUD_REQUEST_ID'] ?? $uuid->make())
-            : $uuid->make();
-        $executionState = $this->executionState($trace);
+        $traceHeader = (bool) ($this->watchtowerConfig['trace_header'] ?? true);
+        // Under Octane, `Core::prepareForRequest()` does the same for each request.
+        $trace = self::$initialTrace ??= ($this->isRequest && $traceHeader ? TraceParent::trace($_SERVER['HTTP_TRACEPARENT'] ?? null) : null)
+            ?? ($this->isRequest && Compatibility::$isLaravelCloud
+                ? ($_SERVER['HTTP_CLOUD_REQUEST_ID'] ?? $uuid->make())
+                : $uuid->make());
+        // A request's trace can come from outside, so it always has an ID of its own.
+        $id = self::$initialId ??= $this->isRequest ? $uuid->make() : $trace;
+        $executionState = $this->executionState($trace, $id);
         $tokenHash = substr(hash('xxh128', $this->watchtowerConfig['token'] ?? ''), 0, 7);
 
         $this->app->instance(Core::class, $this->core = new Core(
@@ -301,6 +310,7 @@ final class WatchtowerServiceProvider extends ServiceProvider
             uuid: $uuid,
             config: [
                 'enabled' => $this->watchtowerConfig['enabled'] ?? true,
+                'trace_header' => $traceHeader,
                 'sampling' => [
                     'requests' => $this->watchtowerConfig['sampling']['requests'] ?? 1.0,
                     'commands' => $this->watchtowerConfig['sampling']['commands'] ?? 1.0,
@@ -550,7 +560,7 @@ final class WatchtowerServiceProvider extends ServiceProvider
         });
     }
 
-    private function executionState(string $trace): RequestState|CommandState
+    private function executionState(string $trace, string $id): RequestState|CommandState
     {
         Compatibility::addTraceIdToContext($trace);
 
@@ -558,7 +568,7 @@ final class WatchtowerServiceProvider extends ServiceProvider
             return new RequestState(
                 timestamp: $this->timestamp,
                 trace: $trace,
-                id: $trace,
+                id: $id,
                 currentExecutionStageStartedAtMicrotime: $this->timestamp,
                 deploy: $this->watchtowerConfig['deployment'] ?? '',
                 server: $this->watchtowerConfig['server'] ?? (string) gethostname(),
@@ -576,7 +586,7 @@ final class WatchtowerServiceProvider extends ServiceProvider
                         return $trace;
                     });
                 }),
-                id: $trace,
+                id: $id,
                 currentExecutionStageStartedAtMicrotime: $this->timestamp,
                 deploy: $this->watchtowerConfig['deployment'] ?? '',
                 server: $this->watchtowerConfig['server'] ?? (string) gethostname(),
@@ -600,5 +610,6 @@ final class WatchtowerServiceProvider extends ServiceProvider
     public static function flushState(): void
     {
         self::$initialTrace = null;
+        self::$initialId = null;
     }
 }
