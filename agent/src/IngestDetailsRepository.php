@@ -63,6 +63,8 @@ class IngestDetailsRepository
         private Closure $onAuthenticationSuccess,
         private Closure $onAuthenticationError,
         private Closure $onUnderQuota,
+        /** The sign-in body: the app's own sampling settings, so the panel can show them ('{}' when unknown). */
+        private string $authenticationBody = '{}',
     ) {
         //
     }
@@ -136,7 +138,7 @@ class IngestDetailsRepository
         $start = microtime(true);
         $duration = null;
 
-        return $this->browser->post('/api/agent-auth', body: '{}')
+        return $this->browser->post('/api/agent-auth', body: $this->authenticationBody)
             ->then(function (ResponseInterface $response) use ($start, &$duration): IngestDetails {
                 $duration = microtime(true) - $start;
 

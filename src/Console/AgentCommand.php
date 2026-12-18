@@ -13,7 +13,13 @@ use Watchtower\Laravel\RemoteSettings;
 
 use function config;
 use function getenv;
+use function in_array;
+use function is_bool;
 use function is_file;
+use function is_numeric;
+use function is_scalar;
+use function strtolower;
+use function trim;
 
 /**
  * @internal
@@ -82,6 +88,10 @@ final class AgentCommand extends Command
         // Where the panel's sampling settings go for the app to read at boot.
         $settingsPath = config('watchtower.remote_settings', true) ? RemoteSettings::path($app) : null;
 
+        // The app's own sampling and filters (its .env, before the panel's are merged in), and
+        // whether it takes the panel's at all: told to the panel at sign-in, so it can show them.
+        $appSettings = $this->appSettings();
+
         $phar = __DIR__.'/../../agent/build/agent.phar';
         $source = __DIR__.'/../../agent/src/agent.php';
         require is_file($phar) ? $phar : $source;
@@ -89,6 +99,45 @@ final class AgentCommand extends Command
         if (isset($handler)) {
             $handler->shuttingDown();
         }
+    }
+
+    /**
+     * The app's own sampling and filters, as numbers and switches only.
+     *
+     * @return array{remote_settings: bool, sampling: array<string, float>, filtering: array<string, bool>}
+     */
+    private function appSettings(): array
+    {
+        $sampling = [];
+        foreach (['requests', 'commands', 'exceptions', 'scheduled_tasks'] as $key) {
+            $value = config("watchtower.sampling.{$key}");
+            if (is_numeric($value)) {
+                $sampling[$key] = (float) $value;
+            }
+        }
+
+        $filtering = [];
+        foreach (['ignore_cache_events', 'ignore_mail', 'ignore_notifications', 'ignore_outgoing_requests', 'ignore_queries'] as $key) {
+            $filtering[$key] = self::bool(config("watchtower.filtering.{$key}"));
+        }
+
+        return [
+            'remote_settings' => self::bool(config('watchtower.remote_settings', true)),
+            'sampling' => $sampling,
+            'filtering' => $filtering,
+        ];
+    }
+
+    /**
+     * A config value as a boolean, read like `.env` values: "true", "1", "on" and "yes" are true.
+     */
+    private static function bool(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        return is_scalar($value) && in_array(strtolower(trim((string) $value)), ['1', 'true', 'on', 'yes'], true);
     }
 
     /**

@@ -20,8 +20,10 @@ use function file_get_contents;
 use function getenv;
 use function gethostname;
 use function hash;
+use function is_array;
 use function is_file;
 use function is_string;
+use function json_encode;
 use function preg_replace;
 use function realpath;
 use function round;
@@ -63,6 +65,11 @@ $baseUrl ??= $_SERVER['WATCHTOWER_BASE_URL'] ?? getenv('WATCHTOWER_BASE_URL') ?:
 /** @var string $baseUrl */
 /** @var ?string $settingsPath Where to write the panel's sampling settings for the app; null or '' turns it off. */
 $settingsPath ??= $_SERVER['WATCHTOWER_SETTINGS_PATH'] ?? getenv('WATCHTOWER_SETTINGS_PATH') ?: null;
+/**
+ * @var ?array<string, mixed> $appSettings The app's own sampling and filters (its .env), and whether it takes the panel's,
+ *                            sent at sign-in so the panel can show what "the app's setting" is.
+ */
+$appSettings ??= null;
 /** @var ?string $listenOn */
 $listenOn ??= $_SERVER['WATCHTOWER_INGEST_URI'] ?? '127.0.0.1:2407';
 /** @var string $listenOn */
@@ -206,6 +213,7 @@ $ingestDetails = new IngestDetailsRepository(
         /** @var Ingest $ingest */
         $ingest->resumeIngestion();
     },
+    authenticationBody: is_array($appSettings) ? (json_encode(['app_settings' => $appSettings]) ?: '{}') : '{}',
 );
 
 $ingestBrowser = $browserFactory(
