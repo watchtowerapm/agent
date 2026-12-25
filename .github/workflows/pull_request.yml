@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP ${{ env.minimum_supported_php_version }} and tooling
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ env.minimum_supported_php_version }}
           extensions: ${{ env.package_extensions }}
@@ -78,7 +78,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP ${{ env.minimum_supported_php_version }} and tooling
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ env.minimum_supported_php_version }}
           extensions: ${{ env.agent_extensions }}
@@ -121,7 +121,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP ${{ env.minimum_supported_php_version }} and tooling
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ env.minimum_supported_php_version }}
           extensions: ${{ env.package_extensions }}
@@ -239,7 +239,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP ${{ matrix.php }} and tooling
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ env.package_extensions }}
@@ -297,7 +297,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP ${{ matrix.php }} and tooling
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ env.agent_extensions }}
